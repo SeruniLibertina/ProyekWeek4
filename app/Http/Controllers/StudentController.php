@@ -6,8 +6,11 @@ use App\Models\Course;
 use App\Models\StudentCrud;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
+use App\Models\Take;
+use Carbon\Carbon;
+use App\Models\Student;
 
-class StudentController extends Controller
+class StudentController
 {
     /**
      * Display course list for students
@@ -132,4 +135,65 @@ class StudentController extends Controller
         return redirect()->route('student.crud.index')
                         ->with('success', 'Data berhasil dihapus.');
     }
+
+    public function enrollStudent(Request $request, $id)
+    {
+        $user = Session::get('user');
+
+        // Cari data student berdasarkan user_id
+        $student = Student::where('user_id', $user['id'])->first();
+
+        // Kalau student belum ada, bikin dulu
+        if (!$student) {
+            $student = Student::create([
+                'user_id' => $user['id'],
+                'entry_year' => date('Y'),
+            ]);
+        }
+
+        // Cek apakah sudah pernah ambil course ini
+        $already = Take::where('student_id', $student->student_id)
+            ->where('course_id', $id)
+            ->exists();
+
+        if ($already) {
+            return redirect()->back()->with('error', 'Kamu sudah mengambil course ini.');
+        }
+
+        // Insert ke tabel takes
+        Take::create([
+            'student_id' => $student->student_id, // ✅ pakai student_id dari tabel students
+            'course_id' => $id,
+            'enroll_date' => now(),
+        ]);
+
+        return redirect()->back()->with('success', 'Course berhasil diambil.');
+    }
+
+
+
+// public function enroll($courseId)
+// {
+//     $user = Session::get('user');
+
+//     // Cek apakah sudah pernah ambil course ini
+//     $exists = Take::where('student_id', $user['id'])
+//                   ->where('course_id', $courseId)
+//                   ->exists();
+
+//     if ($exists) {
+//         return redirect()->route('student.courses.list')
+//                          ->with('error', 'Anda sudah mengambil mata kuliah ini.');
+//     }
+
+//     // Kalau belum, simpan
+//     Take::create([
+//         'student_id' => $user['id'],
+//         'course_id' => $courseId,
+//         'enroll_date' => Carbon::now(),
+//     ]);
+
+//     return redirect()->route('student.courses.list')
+//                      ->with('success', 'Berhasil mengambil mata kuliah.');
+// }
 }

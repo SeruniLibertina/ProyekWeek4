@@ -7,8 +7,10 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
 
-
 // Public routes (tidak butuh login)
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 
@@ -19,18 +21,18 @@ Route::get('/', function () {
 
 // Routes yang butuh login (authenticated users)
 Route::middleware(['logincheck'])->group(function () {
-    // Logout route
+    // Logout
     Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
-    
-    // Main dashboard route (redirect ke dashboard sesuai role)
+
+    // Main dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Admin routes
+    // ==================== ADMIN ROUTES ====================
     Route::middleware(['role:admin'])->group(function () {
         // Admin dashboard
         Route::get('/admin/dashboard', [DashboardController::class, 'adminDashboard'])->name('admin.dashboard');
         
-        // Admin user management
+        // User management
         Route::get('/admin/users', [UserController::class, 'index'])->name('admin.users.index');
         Route::get('/admin/users/create', [UserController::class, 'create'])->name('admin.users.create');
         Route::post('/admin/users', [UserController::class, 'store'])->name('admin.users.store');
@@ -39,7 +41,7 @@ Route::middleware(['logincheck'])->group(function () {
         Route::put('/admin/users/{user}', [UserController::class, 'update'])->name('admin.users.update');
         Route::delete('/admin/users/{user}', [UserController::class, 'destroy'])->name('admin.users.destroy');
 
-        // Admin course management
+        // Course management
         Route::get('/admin/courses', [CourseController::class, 'index'])->name('admin.courses.index');
         Route::get('/admin/courses/create', [CourseController::class, 'create'])->name('admin.courses.create');
         Route::post('/admin/courses', [CourseController::class, 'store'])->name('admin.courses.store');
@@ -49,15 +51,18 @@ Route::middleware(['logincheck'])->group(function () {
         Route::delete('/admin/courses/{course}', [CourseController::class, 'destroy'])->name('admin.courses.destroy');
     });
 
-    // Student routes
+    // ==================== STUDENT ROUTES ====================
     Route::middleware(['role:student'])->group(function () {
-        // Student dashboard
+        // Dashboard
         Route::get('/student/dashboard', [DashboardController::class, 'studentDashboard'])->name('student.dashboard');
         
-        // Student course list
+        // Course list
         Route::get('/student/courses', [StudentController::class, 'courseList'])->name('student.courses.list');
+
+        // ✅ Enroll course (sudah konsisten pakai enrollStudent)
+        Route::post('/student/courses/{id}/enroll', [StudentController::class, 'enrollStudent'])->name('student.courses.enroll');
         
-        // Student CRUD operations
+        // CRUD Student
         Route::get('/student/student_crud', [StudentController::class, 'index'])->name('student.crud.index');
         Route::get('/student/student_crud/create', [StudentController::class, 'create'])->name('student.crud.create');
         Route::post('/student/student_crud', [StudentController::class, 'store'])->name('student.crud.store');
@@ -66,33 +71,3 @@ Route::middleware(['logincheck'])->group(function () {
         Route::delete('/student/student_crud/{id}', [StudentController::class, 'destroy'])->name('student.crud.destroy');
     });
 });
-
-// use App\Http\Controllers\AuthController;
-// use App\Http\Controllers\DashboardController;
-// use App\Http\Controllers\UserController;
-// use App\Http\Controllers\CourseController;
-// use Illuminate\Support\Facades\Route;
-
-// // Public routes (tidak butuh login)
-// Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-// Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-
-// // Redirect root ke login
-// Route::get('/', function () {
-//     return redirect()->route('login');
-// });
-
-// // Routes yang butuh login (authenticated users)
-// Route::middleware(['logincheck'])->group(function () {
-//     // Logout route
-//     Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
-    
-//     // Main dashboard route (menggunakan satu view dashboard.blade.php)
-//     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
-//     // Admin only routes - User management
-//     Route::middleware(['role:admin'])->group(function () {
-//         Route::resource('users', UserController::class);
-//         Route::resource('courses', CourseController::class);
-//     });
-// });

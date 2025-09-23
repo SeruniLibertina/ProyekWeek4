@@ -4,175 +4,69 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard')</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
-        }
-        
-        .navbar {
-            background-color: #343a40;
-            color: white;
-            padding: 1rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        
-        .navbar-brand {
-            font-size: 1.5rem;
-            font-weight: bold;
-        }
-        
-        .navbar-nav {
-            display: flex;
-            align-items: center;
-            gap: 2rem;
-        }
-        
-        .nav-link {
-            color: white;
-            text-decoration: none;
-            padding: 0.5rem 1rem;
-            border-radius: 4px;
-            transition: background-color 0.3s;
-        }
-        
-        .nav-link:hover {
-            background-color: rgba(255,255,255,0.1);
-            color: white;
-        }
-        
-        .user-dropdown {
-            position: relative;
-            display: inline-block;
-        }
-        
-        .user-info {
-            background-color: #495057;
-            padding: 0.5rem 1rem;
-            border-radius: 4px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        
-        .dropdown-content {
-            display: none;
-            position: absolute;
-            right: 0;
-            background-color: white;
-            min-width: 200px;
-            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
-            z-index: 1;
-            border-radius: 4px;
-            overflow: hidden;
-        }
-        
-        .dropdown-content a {
-            color: #333;
-            padding: 12px 16px;
-            text-decoration: none;
-            display: block;
-            border-bottom: 1px solid #eee;
-        }
-        
-        .dropdown-content a:hover {
-            background-color: #f1f1f1;
-        }
-        
-        .dropdown-content a.logout {
-            color: #dc3545;
-            font-weight: bold;
-        }
-        
-        .dropdown-content a.logout:hover {
-            background-color: #dc3545;
-            color: white;
-        }
-        
-        .user-dropdown:hover .dropdown-content {
-            display: block;
-        }
-        
-        .main-content {
-            padding: 2rem;
-            min-height: calc(100vh - 80px);
-        }
-        
-        .alert {
-            padding: 1rem;
-            margin-bottom: 1rem;
-            border-radius: 4px;
-        }
-        
-        .alert-success {
-            background-color: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-        
-        .alert-error {
-            background-color: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-    </style>
+
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-    <nav class="navbar">
-        <div class="navbar-brand">
-            <a href="{{ route('dashboard') }}" style="color: white; text-decoration: none;">
-                MyApp
-            </a>
-        </div>
-        
-        <div class="navbar-nav">
-            @if(Session::get('user.role') === 'admin')
-            @endif
-            
-            <div class="user-dropdown">
-                <div class="user-info">
-                    <span>{{ Session::get('user.name') }}</span>
-                    <span>({{ Session::get('user.role') }})</span>
-                    <span>▼</span>
-                </div>
-                <div class="dropdown-content">
-                    <a href="#" onclick="event.preventDefault();">
-                        <strong>{{ Session::get('user.username') }}</strong><br>
-                        <small>{{ Session::get('user.role') }}</small>
-                    </a>
-                    <a href="{{ route('logout') }}" class="logout" 
-                       onclick="return confirm('Apakah Anda yakin ingin logout?')">
-                        Logout
-                    </a>
+<body class="bg-gradient-to-br from-pink-50 via-white to-blue-50 min-h-screen font-sans text-gray-800">
+
+    <!-- Navbar -->
+    <nav class="bg-gradient-to-r from-pink-400 to-blue-400 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="{{ route('dashboard') }}" class="text-2xl font-bold hover:text-white transition">MyApp</a>
+
+            <div class="flex items-center gap-6">
+                {{-- Menu sesuai role --}}
+                @if(Session::get('user.role') === 'admin')
+                    <a href="{{ route('admin.users.index') }}" class="hover:underline transition">Kelola Users</a>
+                    <a href="{{ route('admin.courses.index') }}" class="hover:underline transition">Kelola Courses</a>
+                @elseif(Session::get('user.role') === 'student')
+
+                    <a href="{{ route('student.crud.index') }}" class="hover:underline transition">My Data</a>
+                @endif
+
+                {{-- User info --}}
+                <div class="relative group">
+                    <div class="bg-white text-gray-700 px-4 py-2 rounded-lg shadow cursor-pointer flex items-center gap-2">
+                        <span class="font-medium">{{ Session::get('user.name') }}</span>
+                        <span class="text-sm text-gray-500">({{ Session::get('user.role') }})</span>
+                        <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                    <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg hidden group-hover:block z-10">
+                        <a href="#" class="block px-4 py-2 text-gray-700 border-b font-medium">
+                            {{ Session::get('user.username') }}<br>
+                            <small class="text-gray-500">{{ Session::get('user.role') }}</small>
+                        </a>
+                        <a href="{{ route('logout') }}" 
+                           onclick="return confirm('Apakah Anda yakin ingin logout?')"
+                           class="block px-4 py-2 text-red-600 hover:bg-red-100 font-semibold rounded-b-lg transition">
+                            Logout
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
     </nav>
 
-    <div class="main-content">
+    <!-- Main -->
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        {{-- Alerts --}}
         @if(session('success'))
-            <div class="alert alert-success">
+            <div class="bg-green-100 text-green-700 border border-green-200 p-4 rounded-lg mb-4">
                 {{ session('success') }}
             </div>
         @endif
-        
+
         @if(session('error'))
-            <div class="alert alert-error">
+            <div class="bg-red-100 text-red-700 border border-red-200 p-4 rounded-lg mb-4">
                 {{ session('error') }}
             </div>
         @endif
-        
+
+        {{-- Content --}}
         @yield('content')
-    </div>
+    </main>
 </body>
 </html>

@@ -22,12 +22,5 @@ class UserSeeder extends Seeder
             'role'      => 'admin',
         ]);
 
-        // (Opsional) Membuat user Mahasiswa untuk testing
-        User::create([
-            'full_name' => 'Budi Siswanto',
-            'username'  => 'budi',
-            'password'  => Hash::make('password'),
-            'role'      => 'student',
-        ]);
     }
 }

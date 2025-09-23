@@ -40,6 +40,38 @@ class AuthController
         ]);
     }
 
+public function showRegister()
+{
+    return view('register'); // resources/views/register.blade.php
+}
+
+public function register(Request $request)
+{
+    $request->validate([
+        'full_name' => 'required|string|max:255',
+        'username' => 'required|string|unique:users|max:255',
+        'password' => 'required|string|min:6',
+        'role' => 'required|in:admin,student',
+    ]);
+
+    $user = User::create([
+        'full_name' => $request->full_name,
+        'username' => $request->username,
+        'password' => bcrypt($request->password),
+        'role' => $request->role,
+    ]);
+
+    Session::put('user', [
+        'id'       => $user->user_id,
+        'username' => $user->username,
+        'role'     => $user->role,
+        'name'     => $user->full_name,
+    ]);
+
+    return redirect()->route('dashboard');
+}
+
+
     public function logout()
     {
         Session::flush();

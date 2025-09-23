@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+
 class Student extends Model
 {
     use HasFactory;
@@ -30,4 +31,11 @@ class Student extends Model
     {
         return $this->hasMany(Take::class, 'student_id', 'student_id');
     }
+
+public function courses()
+{
+    return $this->belongsToMany(Course::class, 'takes', 'student_id', 'course_id')
+                ->withTimestamps();
+}
+
 }

@@ -48,7 +48,7 @@ class DashboardController
             'isAdmin' => true
         ];
         
-        return view('dashboard', $data);
+        return view('users.dashboard', $data);
     }
 
     public function studentDashboard()

@@ -14,7 +14,7 @@ class Course extends Model
     protected $primaryKey = 'course_id';
     
     protected $fillable = [
-        'course_name',
+        'name',      // ⬅️ sudah ganti
         'credits'
     ];
 
@@ -24,11 +24,10 @@ class Course extends Model
         return $this->hasMany(Take::class, 'course_id', 'course_id');
     }
 
-public function students()
-{
-    return $this->belongsToMany(Student::class, 'takes', 'course_id', 'student_id')
-                ->withPivot('enroll_date')
-                ->withTimestamps();
-}
+    public function students()
+    {
+        return $this->belongsToMany(Student::class, 'takes', 'course_id', 'student_id')
+                    ->withTimestamps();
+    }
 
 }

@@ -72,12 +72,12 @@ class UserController
             ]);
         }
 
-        return redirect()->route('users.index')->with('success', 'User berhasil diupdate');
+        return redirect()->route('admin.users.index')->with('success', 'User berhasil diupdate');
     }
 
     public function destroy(User $user)
     {
         $user->delete();
-        return redirect()->route('users.index')->with('success', 'User berhasil dihapus');
+        return redirect()->route('admin.users.index')->with('success', 'User berhasil dihapus');
     }
 }

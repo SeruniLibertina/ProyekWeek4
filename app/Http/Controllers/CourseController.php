@@ -5,7 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use Illuminate\Http\Request;
 
-class CourseController{
+class CourseController extends Controller
+{
     public function index()
     {
         $courses = Course::all();
@@ -20,13 +21,15 @@ class CourseController{
     public function store(Request $request)
     {
         $request->validate([
-            'course_name' => 'required|string|max:255',
+            'name' => 'required|string|max:255',
             'credits' => 'required|integer|min:1|max:6'
         ]);
 
         Course::create($request->all());
 
-        return redirect()->route('courses.index')->with('success', 'Course berhasil ditambahkan');
+        // ✅ konsisten pakai route yang ada
+        return redirect()->route('admin.courses.index')->with('success', 'Course berhasil ditambahkan');
+
     }
 
     public function show(Course $course)
@@ -42,18 +45,22 @@ class CourseController{
     public function update(Request $request, Course $course)
     {
         $request->validate([
-            'course_name' => 'required|string|max:255',
+            'name' => 'required|string|max:255',
             'credits' => 'required|integer|min:1|max:6'
         ]);
 
         $course->update($request->all());
 
-        return redirect()->route('courses.index')->with('success', 'Course berhasil diupdate');
+        // ✅ konsisten pakai route yang ada
+        return redirect()->route('admin.courses.index')->with('success', 'Course berhasil diupdate');
+
+
     }
 
     public function destroy(Course $course)
     {
         $course->delete();
-        return redirect()->route('courses.index')->with('success', 'Course berhasil dihapus');
+        return redirect()->route('admin.courses.index')->with('success', 'Course berhasil dihapus');
+
     }
 }
